@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quora Question Pairs - Duplicate Detector</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Quora Question Duplicate Detector</h1>
+            <p>Check if two questions have the same meaning using AI</p>
+        </div>
+        
+        <div class="content">
+            <form id="predictionForm">
+                <div class="form-group">
+                    <label for="question1">First Question:</label>
+                    <textarea id="question1" placeholder="What is machine learning?"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="question2">Second Question:</label>
+                    <textarea id="question2" placeholder="What is ML?"></textarea>
+                </div>
+                
+                <button type="submit" class="btn">
+                    <span class="btn-text">Check Similarity</span>
+                    <span class="btn-loading" style="display: none;">Analyzing...</span>
+                </button>
+            </form>
+            
+            <div class="result" id="result" style="display: none;">
+                <div class="result-header">
+                    <h3 id="resultTitle">Prediction Result</h3>
+                    <div class="status-badge" id="statusBadge"></div>
+                </div>
+                <p id="resultMessage" class="result-message"></p>
+                <div class="confidence" id="confidence"></div>
+                <div class="result-details" id="resultDetails"></div>
+            </div>
+            
+            <div class="examples">
+                <h3>💡 Try These Examples:</h3>
+                <div class="example-buttons">
+                    <button class="example-btn" data-q1="What is machine learning?" data-q2="What is ML?">
+                        Similar Questions
+                    </button>
+                    <button class="example-btn" data-q1="How to learn Python?" data-q2="Best way to learn Python programming?">
+                        Paraphrased Questions
+                    </button>
+                    <button class="example-btn" data-q1="What is AI?" data-q2="How to cook pasta?">
+                        Different Questions
+                    </button>
+                </div>
+            </div>
+            
+            <div class="api-info">
+                <h3>🔧 API Usage</h3>
+                <div class="code-block">
+                    <code>
+                        POST /predict<br>
+                        Content-Type: application/json<br><br>
+                        {<br>
+                        &nbsp;&nbsp;"question1": "What is machine learning?",<br>
+                        &nbsp;&nbsp;"question2": "What is ML?"<br>
+                        }
+                    </code>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Form submission
+        document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const question1 = document.getElementById('question1').value.trim();
+            const question2 = document.getElementById('question2').value.trim();
+            const btn = this.querySelector('button[type="submit"]');
+            const btnText = btn.querySelector('.btn-text');
+            const btnLoading = btn.querySelector('.btn-loading');
+            
+            if (!question1 || !question2) {
+                showError('Please enter both questions');
+                return;
+            }
+            
+            // Show loading state
+            btn.disabled = true;
+            btnText.style.display = 'none';
+            btnLoading.style.display = 'inline';
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        question1: question1,
+                        question2: question2
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    displayResult(data);
+                } else {
+                    showError('Error: ' + (data.error || 'Unknown error'));
+                }
+                
+            } catch (error) {
+                showError('Network error: ' + error.message);
+            } finally {
+                // Reset button
+                btn.disabled = false;
+                btnText.style.display = 'inline';
+                btnLoading.style.display = 'none';
+            }
+        });
+        
+        // Example buttons
+        document.querySelectorAll('.example-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.getElementById('question1').value = this.dataset.q1;
+                document.getElementById('question2').value = this.dataset.q2;
+            });
+        });
+        
+        function displayResult(data) {
+            const resultDiv = document.getElementById('result');
+            const resultTitle = document.getElementById('resultTitle');
+            const statusBadge = document.getElementById('statusBadge');
+            const resultMessage = document.getElementById('resultMessage');
+            const confidence = document.getElementById('confidence');
+            const resultDetails = document.getElementById('resultDetails');
+            
+            // Set content
+            resultTitle.textContent = data.prediction;
+            statusBadge.textContent = data.prediction;
+            resultMessage.textContent = data.message;
+            confidence.innerHTML = `
+                <div class="confidence-bar">
+                    <div class="confidence-fill" style="width: ${data.confidence * 100}%"></div>
+                </div>
+                <div class="confidence-text">Confidence: ${data.confidence_percentage}</div>
+            `;
+            
+            resultDetails.innerHTML = `
+                <div class="detail-item">
+                    <strong>Question 1:</strong> ${data.question1}
+                </div>
+                <div class="detail-item">
+                    <strong>Question 2:</strong> ${data.question2}
+                </div>
+                <div class="detail-item">
+                    <strong>Similarity Score:</strong> ${data.similarity_score}
+                </div>
+            `;
+            
+            // Set styling based on result
+            resultDiv.className = 'result ' + (data.is_duplicate ? 'duplicate' : 'not-duplicate');
+            resultDiv.style.display = 'block';
+            
+            // Scroll to result
+            resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        
+        function showError(message) {
+            alert(message); // You can replace this with a better error display
+        }
+        
+        // Auto-resize textareas
+        document.querySelectorAll('textarea').forEach(textarea => {
+            textarea.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = (this.scrollHeight) + 'px';
+            });
+        });
+    </script>
+</body>
+</html>
