@@ -43,8 +43,7 @@ A sophisticated **Siamese LSTM neural network** model that detects duplicate que
 
 ### 📝 **1. Clone the Repository**
 ```bash
-git clone https://github.com/Ramrajkrushn25/Quora_Question_Pairs.git
-cd Quora_Question_Pairs
+git clone https://github.com/Ramrajkrushn25/Quora_Duplicate_Detector.git
 ```
 
 ### 🏗️ **2. Create Conda Environment**
@@ -296,5 +295,6 @@ This project is licensed under the MIT License — see the [LICENSE](LICENSE) fi
 </p>
 
 <p align="center">
-  <a href="https://github.com/Ramrajkrushn25/Quora_Question_Pairs">🌟 GitHub: Ramrajkrushn25/Quora_Question_Pairs 🌟</a>
+  <a href="https://github.com/Ramrajkrushn25/Quora_Duplicate_Detector">🌟 GitHub: Ramrajkrushn25/Quora_Duplicate_Detector 🌟</a>
+
 </p>
